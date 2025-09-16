@@ -1,0 +1,214 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Info Invaders - SecureErase Pro</title>
+    <link rel="stylesheet" href="style.css">
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=Poppins:wght@400;500;600&display=swap" rel="stylesheet">
+    <script src="https://cdnjs.cloudflare.com/ajax/libs/jspdf/2.5.1/jspdf.umd.min.js"></script>
+    <script src="https://cdnjs.cloudflare.com/ajax/libs/tone/14.7.77/Tone.js"></script>
+</head>
+<body>
+
+    <div id="particles-js"></div>
+    <button id="themeToggle" class="theme-toggle">
+        <svg id="themeIcon" class="icon" xmlns="http://www.w3.org/2000/svg" width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M21 12.79A9 9 0 1 1 11.21 3 7 7 0 0 0 21 12.79z"></path></svg>
+    </button>
+
+    <div class="main-container">
+        <header>
+            <div class="team-name">Info Invaders</div>
+            <svg class="logo-icon" xmlns="http://www.w3.org/2000/svg" width="36" height="36" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M12 22s8-4 8-10V5l-8-3-8 3v7c0 6 8 10 8 10z"></path></svg>
+            <h1>SecureErase Pro</h1>
+            <p class="subtitle">Trustworthy IT Asset Recycling</p>
+        </header>
+
+        <div class="card">
+            <div id="driveSelectionView" class="drive-selection-view">
+                <h2 class="card-title" style="text-align: left; font-size: 1.1rem; font-weight: 500;">Select a Drive to Erase</h2>
+                <div class="drive-list" id="driveList">
+                    <div class="drive-item">
+                        <input type="radio" id="drive1" name="drive_selection" value="C: System Drive" data-details='{"serial": "A8B7-C6D5", "health": "Good (98%)", "fs": "NTFS", "iface": "NVMe"}'>
+                        <label for="drive1">
+                            <svg class="drive-icon" xmlns="http://www.w3.org/2000/svg" width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><rect x="2" y="7" width="20" height="10" rx="2" ry="2"></rect><line x1="2" y1="12" x2="22" y2="12"></line></svg>
+                            <div class="drive-info"><strong>C: System Drive</strong><span>120 GB SSD</span></div>
+                        </label>
+                    </div>
+                    <div class="drive-item">
+                        <input type="radio" id="drive2" name="drive_selection" value="D: Data Drive" checked data-details='{"serial": "E4F3-G2H1", "health": "Good (95%)", "fs": "exFAT", "iface": "SATA"}'>
+                        <label for="drive2">
+                            <svg class="drive-icon" xmlns="http://www.w3.org/2000/svg" width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><rect x="2" y="7" width="20" height="10" rx="2" ry="2"></rect><line x1="2" y1="12" x2="22" y2="12"></line></svg>
+                            <div class="drive-info"><strong>D: Data Drive</strong><span>1 TB HDD</span></div>
+                        </label>
+                    </div>
+                </div>
+                <div id="driveInfoPanel"></div>
+                <div class="action-buttons">
+                    <button class="btn btn-secondary erase-btn" data-wipe-type="Quick Erase">Quick Erase</button>
+                    <button class="btn btn-primary erase-btn" data-wipe-type="Secure Erase">Secure Erase</button>
+                    <button class="btn btn-danger erase-btn" data-wipe-type="Military-Grade">Military-Grade</button>
+                </div>
+                <footer><p class="warning-text"><strong>Warning:</strong> All data on the selected drive will be permanently destroyed.</p></footer>
+            </div>
+            <div id="progressView" class="progress-view hidden">
+                <h2 class="progress-title">Wiping <span id="wipingDriveName"></span>...</h2>
+                <div class="progress-bar-container"><div id="progressBar" class="progress-bar"></div></div>
+                <div id="progressLog" class="progress-log"></div>
+            </div>
+        </div>
+        <p style="text-align: center; color: var(--text-secondary); font-size: 0.9rem; margin-top: 15px;">Press <kbd style="background: var(--card-bg-color); padding: 2px 5px; border-radius: 4px; border: 1px solid var(--border-color);">Ctrl</kbd> + <kbd style="background: var(--card-bg-color); padding: 2px 5px; border-radius: 4px; border: 1px solid var(--border-color);">K</kbd> to open Command Palette</p>
+    </div>
+
+    <div id="confirmationModal" class="modal-overlay">
+        <div class="modal-content">
+            <h2>Confirm Erasure</h2>
+            <p>Are you sure you want to permanently erase <strong id="confirmDriveName"></strong>? This action cannot be undone.</p>
+            <div class="modal-buttons">
+                <button id="cancelBtn" class="btn btn-secondary">Cancel</button>
+                <button id="confirmBtn" class="btn btn-danger">Confirm</button>
+            </div>
+        </div>
+    </div>
+    <div id="successModal" class="modal-overlay">
+        <div class="modal-content">
+            <h2>Process Complete</h2>
+            <p>The selected drive has been securely wiped. A certificate of erasure is ready for download.</p>
+            <div class="modal-buttons">
+                <button id="downloadCertBtn" class="btn btn-primary">Download Certificate</button>
+                <button id="closeSuccessBtn" class="btn btn-secondary">Close</button>
+            </div>
+        </div>
+    </div>
+    <div id="commandPalette" class="modal-overlay">
+        <div class="modal-content" style="padding: 0; text-align: left;">
+            <input type="text" id="commandInput" placeholder="Type a command...">
+            <ul id="commandResults"></ul>
+        </div>
+    </div>
+    
+    <script src="https://cdn.jsdelivr.net/particles.js/2.0.0/particles.min.js"></script>
+    <script>
+        document.addEventListener('DOMContentLoaded', () => {
+            // --- 1. ELEMENT REFERENCES ---
+            const driveSelectionView = document.getElementById('driveSelectionView'), progressView = document.getElementById('progressView');
+            const confirmationModal = document.getElementById('confirmationModal'), successModal = document.getElementById('successModal');
+            const eraseButtons = document.querySelectorAll('.erase-btn'), driveRadios = document.querySelectorAll('input[name="drive_selection"]');
+            const driveInfoPanel = document.getElementById('driveInfoPanel'), confirmDriveName = document.getElementById('confirmDriveName');
+            const wipingDriveName = document.getElementById('wipingDriveName'), progressBar = document.getElementById('progressBar'), progressLog = document.getElementById('progressLog');
+            const commandPalette = document.getElementById('commandPalette'), commandInput = document.getElementById('commandInput'), commandResults = document.getElementById('commandResults');
+            const downloadCertBtn = document.getElementById('downloadCertBtn');
+            const themeToggle = document.getElementById('themeToggle'), themeIcon = document.getElementById('themeIcon');
+            let selectedDrive = '', wipeType = '';
+            
+            // --- 2. THEME & SOUND SETUP ---
+            const themeIconSvg = { moon: `<path d="M21 12.79A9 9 0 1 1 11.21 3 7 7 0 0 0 21 12.79z"></path>`, sun: `<circle cx="12" cy="12" r="5"></circle><line x1="12" y1="1" x2="12" y2="3"></line><line x1="12" y1="21" x2="12" y2="23"></line><line x1="4.22" y1="4.22" x2="5.64" y2="5.64"></line><line x1="18.36" y1="18.36" x2="19.78" y2="19.78"></line><line x1="1" y1="12" x2="3" y2="12"></line><line x1="21" y1="12" x2="23" y2="12"></line><line x1="4.22" y1="19.78" x2="5.64" y2="18.36"></line><line x1="18.36" y1="5.64" x2="19.78" y2="4.22"></line>` };
+            const currentTheme = localStorage.getItem('theme') || 'light';
+            document.body.className = currentTheme === 'dark' ? 'dark-mode' : '';
+            themeIcon.innerHTML = currentTheme === 'dark' ? themeIconSvg.sun : themeIconSvg.moon;
+            themeToggle.addEventListener('click', () => { document.body.classList.toggle('dark-mode'); let theme = document.body.classList.contains('dark-mode') ? 'dark' : 'light'; themeIcon.innerHTML = theme === 'dark' ? themeIconSvg.sun : themeIconSvg.moon; localStorage.setItem('theme', theme); initParticles(theme); });
+            const clickSound = new Tone.Synth({ oscillator: { type: "sine" }, envelope: { attack: 0.005, decay: 0.1, sustain: 0.3, release: 0.1 } }).toDestination();
+            const successSound = new Tone.Synth({ oscillator: { type: "triangle" }, envelope: { attack: 0.005, decay: 0.2, sustain: 0.5, release: 0.2 } }).toDestination();
+
+            // --- 3. CORE APP LOGIC ---
+            eraseButtons.forEach(button => button.addEventListener('click', (e) => showConfirmation(e.target.dataset.wipeType)));
+            document.getElementById('cancelBtn').addEventListener('click', () => confirmationModal.classList.remove('active'));
+            document.getElementById('confirmBtn').addEventListener('click', () => { confirmationModal.classList.remove('active'); startWipeProcess(); });
+            document.getElementById('closeSuccessBtn').addEventListener('click', () => successModal.classList.remove('active'));
+            downloadCertBtn.addEventListener('click', () => { clickSound.triggerAttackRelease("G4", "8n"); generatePDF(); });
+
+            function showConfirmation(type) {
+                clickSound.triggerAttackRelease("C4", "8n");
+                selectedDrive = document.querySelector('input[name="drive_selection"]:checked').value;
+                wipeType = type;
+                confirmDriveName.textContent = selectedDrive;
+                confirmationModal.classList.add('active');
+            }
+
+            function startWipeProcess() {
+                driveSelectionView.classList.add('hidden'); progressView.classList.remove('hidden');
+                wipingDriveName.textContent = selectedDrive; progressBar.style.width = '0%'; progressLog.innerHTML = '';
+                let progress = 0; const logMessages = ["Initializing...", `Method: ${wipeType}`, "Pass 1/3 (Zeros)...", "Verifying...", "Pass 2/3 (Ones)...", "Verifying...", "Pass 3/3 (Random)...", "Verifying...", "Finalizing log...", "Complete."];
+                const interval = setInterval(() => {
+                    progress += 10; progressBar.style.width = progress + '%';
+                    let logIndex = Math.floor(progress / 10) - 1;
+                    if (logMessages[logIndex]) { progressLog.innerHTML += `<p>${logMessages[logIndex]}</p>`; progressLog.scrollTop = progressLog.scrollHeight; }
+                    if (progress >= 100) {
+                        clearInterval(interval);
+                        setTimeout(() => {
+                            progressView.classList.add('hidden'); driveSelectionView.classList.remove('hidden');
+                            successSound.triggerAttackRelease("G5", "8n", Tone.now()); successModal.classList.add('active');
+                        }, 500);
+                    }
+                }, 400);
+            }
+
+            // --- 4. DRIVE INFO PANEL ---
+            driveRadios.forEach(radio => radio.addEventListener('change', updateDriveInfo));
+            function updateDriveInfo() {
+                const selectedRadio = document.querySelector('input[name="drive_selection"]:checked');
+                const details = JSON.parse(selectedRadio.dataset.details);
+                driveInfoPanel.innerHTML = `<div class="info-item"><span>Serial Number:</span> <span>${details.serial}</span></div><div class="info-item"><span>File System:</span> <span>${details.fs}</span></div><div class="info-item"><span>Interface:</span> <span>${details.iface}</span></div><div class="info-item"><span>Drive Health:</span> <span>${details.health}</span></div>`;
+                driveInfoPanel.style.display = 'block';
+            }
+            updateDriveInfo();
+
+            // --- 5. RIPPLE EFFECT ---
+            document.querySelectorAll('.btn').forEach(button => button.addEventListener('click', function (e) { const x = e.clientX - e.target.offsetLeft; const y = e.clientY - e.target.offsetTop; const ripple = document.createElement('span'); ripple.classList.add('ripple'); ripple.style.left = x + 'px'; ripple.style.top = y + 'px'; this.appendChild(ripple); setTimeout(() => ripple.remove(), 600); }));
+
+            // --- 6. KEYBOARD SHORTCUTS & COMMAND PALETTE ---
+            const commands = [ { name: "Toggle Dark/Light Mode", action: () => themeToggle.click() }, { name: "Wipe Selected Drive (Secure)", action: () => showConfirmation('Secure Erase') }, { name: "Download Last Certificate", action: () => successModal.classList.contains('active') && generatePDF() } ];
+            document.addEventListener('keydown', e => {
+                if (e.key === 'Escape') [confirmationModal, successModal, commandPalette].forEach(m => m.classList.remove('active'));
+                if (e.ctrlKey && e.key === 'k') { e.preventDefault(); commandPalette.classList.add('active'); commandInput.focus(); renderCommands(''); }
+                if (document.activeElement.closest('.drive-list')) { const radios = Array.from(driveRadios); let currentIndex = radios.findIndex(r => r.checked); if (e.key === 'ArrowDown') { radios[(currentIndex + 1) % radios.length].checked = true; updateDriveInfo(); } if (e.key === 'ArrowUp') { radios[(currentIndex - 1 + radios.length) % radios.length].checked = true; updateDriveInfo(); } }
+                if (confirmationModal.classList.contains('active') && e.key === 'Enter') document.getElementById('confirmBtn').click();
+            });
+            commandInput.addEventListener('input', () => renderCommands(commandInput.value));
+            commandResults.addEventListener('click', (e) => { const li = e.target.closest('li'); if(!li) return; const command = commands.filter(c => c.name.toLowerCase().includes(commandInput.value.toLowerCase()))[li.dataset.index]; if(command) command.action(); commandPalette.classList.remove('active'); });
+            function renderCommands(filter) { commandResults.innerHTML = ''; const filtered = commands.filter(c => c.name.toLowerCase().includes(filter.toLowerCase())); filtered.forEach((cmd, index) => { const li = document.createElement('li'); li.textContent = cmd.name; li.dataset.index = index; commandResults.appendChild(li); }); }
+
+            // --- 7. PARTICLES.JS ---
+            function initParticles(theme) { const particleColor = theme === 'dark' ? '#4ade80' : '#1a5e3b'; particlesJS('particles-js', {"particles":{"number":{"value":50,"density":{"enable":true,"value_area":800}},"color":{"value":particleColor},"shape":{"type":"circle"},"opacity":{"value":0.5,"random":false},"size":{"value":3,"random":true},"line_linked":{"enable":true,"distance":150,"color":particleColor,"opacity":0.4,"width":1},"move":{"enable":true,"speed":2,"direction":"none","out_mode":"out"}},"interactivity":{"detect_on":"canvas","events":{"onhover":{"enable":true,"mode":"grab"},"onclick":{"enable":true,"mode":"push"}}},"retina_detect":true}); }
+            initParticles(currentTheme);
+            
+            // ==========================================================
+            // ---               PDF GENERATION FUNCTION              ---
+            // ==========================================================
+            function generatePDF() {
+                const { jsPDF } = window.jspdf;
+                const doc = new jsPDF('p', 'mm', 'a4');
+                const certificateId = `SIH-${Date.now()}`;
+                const completionDate = new Date().toLocaleString();
+                const teamName = "Info Invaders - SecureErase Pro";
+
+                doc.setProperties({ title: `Erasure Certificate ${certificateId}`, subject: 'Secure Data Erasure Report', author: teamName });
+                doc.setFontSize(24); doc.setFont("helvetica", "bold"); doc.text("Certificate of Data Erasure", 105, 30, { align: 'center' });
+                doc.setFontSize(12); doc.setFont("helvetica", "italic"); doc.setTextColor(100, 100, 100); doc.text(`Issued by ${teamName}`, 105, 40, { align: 'center' });
+                doc.setFontSize(12); doc.setFont("helvetica", "normal"); doc.setTextColor(0, 0, 0); doc.text("This document certifies the successful and permanent erasure of all data on the specified asset.", 20, 60);
+                
+                const startY = 80, lineHeight = 10;
+                doc.setFont("helvetica", "bold");
+                doc.text("Certificate ID:", 20, startY); doc.text("Asset Details:", 20, startY + lineHeight * 1);
+                doc.text("Erasure Method:", 20, startY + lineHeight * 2); doc.text("Completion Date:", 20, startY + lineHeight * 3);
+                doc.text("Status:", 20, startY + lineHeight * 4);
+
+                doc.setFont("helvetica", "normal");
+                doc.text(certificateId, 70, startY); doc.text(selectedDrive, 70, startY + lineHeight * 1);
+                doc.text(wipeType, 70, startY + lineHeight * 2); doc.text(completionDate, 70, startY + lineHeight * 3);
+                
+                doc.setTextColor(34, 139, 34); doc.setFont("helvetica", "bold"); doc.text("Success", 70, startY + lineHeight * 4);
+                doc.setTextColor(0, 0, 0);
+
+                doc.setLineWidth(0.5); doc.line(20, 150, 190, 150);
+                doc.setFontSize(10); doc.setTextColor(150, 150, 150);
+                doc.text("This is a digitally generated certificate and is considered tamper-proof.", 105, 160, { align: 'center' });
+
+                doc.save(`Erasure-Certificate-${certificateId}.pdf`);
+            }
+        });
+    </script>
+</body>
+</html>

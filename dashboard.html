@@ -1,0 +1,71 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Dashboard - SecureErase Pro</title>
+    <link rel="stylesheet" href="style.css">
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=Poppins:wght@400;500;600&display=swap" rel="stylesheet">
+    <script src="https://cdn.jsdelivr.net/npm/chart.js"></script>
+</head>
+<body>
+
+    <div id="particles-js"></div>
+    
+    <header class="app-header">
+        <a href="#" class="header-logo">Info Invaders Dashboard</a>
+        <nav class="header-nav">
+            <a href="index.html">Wipe Tool</a>
+            <a href="dashboard.html" class="active">Dashboard</a>
+            <a href="#" id="aboutBtn">About</a> <a href="login.html">Logout</a>
+        </nav>
+        <button id="themeToggle" class="theme-toggle" style="position: static;">
+            <svg id="themeIcon" class="icon" xmlns="http://www.w3.org/2000/svg" width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M21 12.79A9 9 0 1 1 11.21 3 7 7 0 0 0 21 12.79z"></path></svg>
+        </button>
+    </header>
+
+    <div class="dashboard-container">
+        <div class="dashboard-grid">
+            <div class="dash-card kpi-card"><h3>Total Devices Wiped</h3><span id="deviceCount" class="value">0</span></div>
+            <div class="dash-card kpi-card"><h3>Total Storage Wiped</h3><span id="storageWiped" class="value">0</span><span class="unit">TB</span></div>
+            <div class="dash-card kpi-card"><h3>Assets Reclaimed</h3><span class="unit">$</span><span id="assetsValue" class="value">0</span><p class="subtitle">Estimated value for circular economy</p></div>
+            <div class="dash-card kpi-card"><h3>E-Waste Prevented</h3><span id="ewastePrevented" class="value">0</span><span class="unit">kg</span><p class="subtitle">Based on average device weight</p></div>
+            <div class="dash-card chart-card"><h3>Wiping Level Distribution</h3><canvas id="wipeLevelChart"></canvas></div>
+            <div class="dash-card chart-card full-width"><h3>Monthly Wipe Activity</h3><canvas id="monthlyActivityChart"></canvas></div>
+        </div>
+    </div>
+
+    <div id="aboutModal" class="modal-overlay">
+        <div class="modal-content about-modal-content">
+            <h2>About This Project</h2>
+            
+            <h3>Team Info Invaders</h3>
+            <p>A project developed for the Smart India Hackathon 2025.</p>
+
+            <h3>Problem Statement</h3>
+            <p><strong>Title:</strong> Secure Data Wiping for Trustworthy IT Asset Recycling</p>
+            <p><strong>Description:</strong> To develop a user-friendly, tamper-proof, and auditable data wiping solution to promote the safe disposal and reuse of electronic devices, addressing the fear of data breaches.</p>
+
+            <h3>Technologies Used</h3>
+            <ul class="tech-list">
+                <li>HTML5</li>
+                <li>CSS3</li>
+                <li>JavaScript (ES6)</li>
+                <li>Chart.js</li>
+                <li>jsPDF</li>
+                <li>particles.js</li>
+                <li>Tone.js</li>
+            </ul>
+
+            <div class="modal-buttons" style="margin-top: 30px;">
+                <button id="closeAboutBtn" class="btn btn-secondary">Close</button>
+            </div>
+        </div>
+    </div>
+
+    <script src="https://cdn.jsdelivr.net/particles.js/2.0.0/particles.min.js"></script>
+    <script src="dashboard.js"></script>
+</body>
+</html>

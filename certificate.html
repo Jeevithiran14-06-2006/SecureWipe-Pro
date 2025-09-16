@@ -1,0 +1,110 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <title>PDF Certificate Generator</title>
+    <script src="https://cdnjs.cloudflare.com/ajax/libs/jspdf/2.5.1/jspdf.umd.min.js"></script>
+    <style>
+        body {
+            font-family: sans-serif;
+            display: flex;
+            justify-content: center;
+            align-items: center;
+            height: 100vh;
+            background-color: #f0f0f0;
+        }
+        button {
+            padding: 15px 30px;
+            font-size: 1.2rem;
+            cursor: pointer;
+            border: none;
+            border-radius: 8px;
+            background-color: #1a5e3b;
+            color: white;
+        }
+    </style>
+</head>
+<body>
+
+    <button onclick="generatePDF()">Generate Certificate</button>
+
+    <script>
+        
+        function generatePDF() {
+            
+            const { jsPDF } = window.jspdf;
+
+            
+            const doc = new jsPDF('p', 'mm', 'a4');
+
+            
+            const selectedDrive = "D: Data Drive (1 TB HDD)";
+            const wipeType = "SecureWipe Pro";
+            const teamName = "Info Invaders - SecureWipe Pro";
+
+            
+            const certificateId = `SIH-${Date.now()}`;
+            const completionDate = new Date().toLocaleString();
+            
+            
+
+            
+            doc.setProperties({
+                title: `Erasure Certificate ${certificateId}`,
+                subject: 'Secure Data Erasure Report',
+                author: teamName,
+            });
+
+            
+            doc.setFontSize(24);
+            doc.setFont("helvetica", "bold");
+            doc.text("Certificate of Data Erasure", 105, 30, { align: 'center' });
+
+            
+            doc.setFontSize(12);
+            doc.setFont("helvetica", "italic");
+            doc.setTextColor(100, 100, 100); 
+            doc.text(`Issued by ${teamName}`, 105, 40, { align: 'center' });
+
+            
+            doc.setFontSize(12);
+            doc.setFont("helvetica", "normal");
+            doc.setTextColor(0, 0, 0); 
+            doc.text("This document certifies the successful and permanent erasure of all data on the specified asset.", 20, 60);
+            
+        
+            const startY = 80;
+            const lineHeight = 10;
+            doc.setFont("helvetica", "bold");
+            doc.text("Certificate ID:", 20, startY);
+            doc.text("Asset Details:", 20, startY + lineHeight * 1);
+            doc.text("Erasure Method:", 20, startY + lineHeight * 2);
+            doc.text("Completion Date:", 20, startY + lineHeight * 3);
+            doc.text("Status:", 20, startY + lineHeight * 4);
+
+            doc.setFont("helvetica", "normal");
+            doc.text(certificateId, 70, startY);
+            doc.text(selectedDrive, 70, startY + lineHeight * 1);
+            doc.text(wipeType, 70, startY + lineHeight * 2);
+            doc.text(completionDate, 70, startY + lineHeight * 3);
+            
+            
+            doc.setTextColor(34, 139, 34); 
+            doc.setFont("helvetica", "bold");
+            doc.text("Success", 70, startY + lineHeight * 4);
+            doc.setTextColor(0, 0, 0); 
+
+            
+            doc.setLineWidth(0.5);
+            doc.line(20, 150, 190, 150);
+            doc.setFontSize(10);
+            doc.setTextColor(150, 150, 150);
+            doc.text("This is a digitally generated certificate and is considered tamper-proof.", 105, 160, { align: 'center' });
+
+           
+            doc.save(`Erasure-Certificate-${certificateId}.pdf`);
+        }
+    </script>
+
+</body>
+</html>
